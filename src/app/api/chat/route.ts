@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { ProxyAgent, fetch as undiciFetch } from "undici";
 import { turso } from "@/lib/turso";
 import coursesData from "@/data/razi_courses_1405-1406_term1.json";
+import { findRelevantGolestanItems } from "@/lib/golestanRag";
+import { findCachedAnswer, saveToQaCache } from "@/lib/qaCache";
 
 interface Session {
   kind?: string;
@@ -112,6 +114,23 @@ export async function POST(req: Request) {
       );
     }
 
+    // ========================================================
+    // لایه صفر (صرفه‌جویی در توکن): جستجو در کش هوشمند Turso
+    // ========================================================
+    if (rawImages.length === 0 && typeof message === "string" && message.trim()) {
+      const cached = await findCachedAnswer(message);
+      if (cached) {
+        console.log(
+          `⚡ پاسخ فوری از کش دیتابیس Turso (شباهت ${cached.similarity}% با «${cached.matchedQuestion}») - مصرف توکن: ۰`
+        );
+        return NextResponse.json({
+          reply: cached.answer,
+          provider: "Turso-Cache",
+          similarity: cached.similarity,
+        });
+      }
+    }
+
     const openRouterApiKey = process.env.OPENROUTER_API_KEY?.trim();
     const geminiApiKey = process.env.GEMINI_API_KEY?.trim();
     const proxyUrl = process.env.PROXY_URL?.trim();
@@ -171,6 +190,14 @@ export async function POST(req: Request) {
         ? `\nاطلاعات دروس ارائه‌شده نیمسال جاری دانشگاه رازی:\n${JSON.stringify(relevantCourses, null, 2)}`
         : `\n(نکته سیستمی: برای این پیام، درس خاصی فیلتر نشد.)`;
 
+    // جستجوی RAG در گزارش‌ها و پردازش‌های سیستم گلستان
+    const relevantGolestan = message ? findRelevantGolestanItems(message) : [];
+
+    const golestanContext =
+      relevantGolestan.length > 0
+        ? `\nاطلاعات استخراج‌شده از راهنمای گزارش‌ها و پردازش‌های سیستم گلستان مرتبط با سوال کاربر:\n${JSON.stringify(relevantGolestan, null, 2)}`
+        : "";
+
     // ۳. پرامپت مهندسی‌شده جامع
     const systemPrompt = `
 تو «دستیار هوشمند دانشگاه رازی کرمانشاه» (دانشکده علوم) هستی.
@@ -217,13 +244,25 @@ export async function POST(req: Request) {
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 اگر سلام کرد، احوال‌پرسی کرد یا درباره برنامه‌نویسی و زندگی دانشجویی صحبت کرد، کاملاً دوستانه، خودمانی و صمیمی گپ بزن.
 
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🖥️ حالت چهارم: راهنمای گزارش‌ها و پردازش‌های سیستم گلستان
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+هرگاه دانشجو پرسید برای انجام یک کار در سیستم گلستان (مثل گرفتن کارت امتحان، مشاهده برنامه هفتگی، اعتراض به نمره، پرداخت شهریه، گواهی اشتغال به تحصیل، خوابگاه، دفاع پایان‌نامه، تطبیق واحد و...) باید چه گزارش یا پردازشی بزند، یا درباره شماره یک گزارش/پردازش سوال پرسید:
+- **فقط و فقط** بر اساس «اطلاعات استخراج‌شده از راهنمای سیستم گلستان» پاسخ بده و هرگز شماره گزارش از خودت نساز.
+- حتماً تفاوت بین **«گزارش»** (فقط برای مشاهده و چاپ اطلاعات) و **«پردازش»** (فرم تعاملی برای ثبت درخواست یا انجام عملیات) را واضح مشخص کن.
+- ساختار پاسخ را به این شکل مرتب بنویس:
+  🔢 **کد و نوع:** [گزارش / پردازش] شماره **[code]** — **[title]**
+  📌 **کاربرد:** توضیح کوتاه و روان از کاری که انجام می‌دهد
+  🔗 **کدهای مرتبط (در صورت نیاز):** اشاره کوتاه به related_codes (مثلاً اگر برای اعتراض به نمره پردازش ۱۵۳۹۰ را گفتی، اشاره کن که با پردازش ۱۲۳۱۰ یا گزارش ۲۰۹۹ می‌تواند نمره‌اش را ببیند).
+
 ${coursesContext}
+${golestanContext}
 
 پیام کاربر:
 ${message || "لطفاً این تصویر (گزارش ۲۷۲) را تحلیل کن و برنامه انتخاب واحد بدون تداخل پیشنهاد بده."}
 `;
 
-    // عبور از پروکسی محلی در محیط توسعه
+    // عبور از پروکسی محلی در صورت تنظیم بودن
     const dispatcher = proxyUrl
       ? new ProxyAgent({
           uri: proxyUrl,
@@ -233,7 +272,7 @@ ${message || "لطفاً این تصویر (گزارش ۲۷۲) را تحلیل �
       : undefined;
 
     // ========================================================
-    // اولویت اول: OpenRouter (شامل Qwen و مدل‌های رایگان)
+    // اولویت اول: OpenRouter
     // ========================================================
     if (openRouterApiKey) {
       const openRouterVisionModels = [
@@ -253,7 +292,6 @@ ${message || "لطفاً این تصویر (گزارش ۲۷۲) را تحلیل �
       const openRouterActiveList =
         rawImages.length > 0 ? openRouterVisionModels : openRouterTextModels;
 
-      // آماده‌سازی محتوای چندتصویری برای OpenRouter
       const userContent: any[] = [{ type: "text", text: systemPrompt }];
       rawImages.forEach((img) => {
         userContent.push({
@@ -291,6 +329,12 @@ ${message || "لطفاً این تصویر (گزارش ۲۷۲) را تحلیل �
             const reply = data.choices?.[0]?.message?.content;
             if (reply) {
               console.log(`✅ پاسخ موفق از OpenRouter [${model}]`);
+
+              // ذخیره خودکار سوال متنی و پاسخ جدید در کش Turso
+              if (rawImages.length === 0 && typeof message === "string") {
+                await saveToQaCache(message, reply);
+              }
+
               return NextResponse.json({
                 reply,
                 provider: "OpenRouter",
@@ -306,12 +350,11 @@ ${message || "لطفاً این تصویر (گزارش ۲۷۲) را تحلیل �
     }
 
     // ========================================================
-    // اولویت دوم (پشتیبان / فال‌بک): Google Gemini (به‌روزرسانی‌شده)
+    // اولویت دوم (پشتیبان / فال‌بک): Google Gemini
     // ========================================================
     if (geminiApiKey) {
       console.log("🔄 سوئیچ به Google Gemini...");
 
-      // مدل‌های چندوجهی قدرتمند برای پردازش چندتصویری گزارش ۲۷۲ و چیدمان انتخاب واحد
       const geminiVisionModels = [
         "gemini-2.5-flash",
         "gemini-3.5-flash",
@@ -324,7 +367,6 @@ ${message || "لطفاً این تصویر (گزارش ۲۷۲) را تحلیل �
         "gemini-4-neon",
       ];
 
-      // مدل‌های سریع و کم‌مصرف برای چت متنی (بدون مصرف سنگین سری Gemini 4)
       const geminiTextModels = [
         "gemini-3.5-flash",
         "gemini-3.7-flash",
@@ -347,7 +389,6 @@ ${message || "لطفاً این تصویر (گزارش ۲۷۲) را تحلیل �
       const geminiActiveList =
         rawImages.length > 0 ? geminiVisionModels : geminiTextModels;
 
-      // آماده‌سازی چندتصویر برای Gemini
       const geminiParts: any[] = [{ text: systemPrompt }];
       rawImages.forEach((img) => {
         geminiParts.push({
@@ -383,6 +424,12 @@ ${message || "لطفاً این تصویر (گزارش ۲۷۲) را تحلیل �
             const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
             if (reply) {
               console.log(`✅ پاسخ موفق از Gemini [${modelName}]`);
+
+              // ذخیره خودکار سوال متنی و پاسخ جدید در کش Turso
+              if (rawImages.length === 0 && typeof message === "string") {
+                await saveToQaCache(message, reply);
+              }
+
               return NextResponse.json({
                 reply,
                 provider: "Gemini",
@@ -404,7 +451,7 @@ ${message || "لطفاً این تصویر (گزارش ۲۷۲) را تحلیل �
     return NextResponse.json(
       {
         error:
-          "ارائه‌دهنده‌های هوش مصنوعی در حال حاضر پاسخگو نیستند، لطفاً وضعیت پروکسی را بررسی کنید.",
+          "ارائه‌دهنده‌های هوش مصنوعی در حال حاضر پاسخگو نیستند، لطفاً اتصال اینترنت را بررسی کنید.",
       },
       { status: 503 }
     );
