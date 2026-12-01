@@ -103,15 +103,14 @@ export default function Home() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [loading, setLoading] = useState(false);
 
-  // وضعیت پنجره راهنما و وضعیت بارگذاری لوگوی دانشگاه رازی
+  // وضعیت پنجره راهنما
   const [activeGuide, setActiveGuide] = useState<GuideCardItem | null>(null);
-  const [logoError, setLogoError] = useState(false);
 
   // استیت نگهداری چندین تصویر همزمان
   const [selectedImages, setSelectedImages] = useState<SelectedImage[]>([]);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const textInputRef = useRef<HTMLInputElement | null>(null);
-  const chatEndRef = useRef<HTMLDivElement | null>(null);
+  const chatContainerRef = useRef<HTMLDivElement | null>(null);
 
   // همگام‌سازی تم و دکمه «شروع دوباره» با کامپوننت Header
   useEffect(() => {
@@ -158,10 +157,16 @@ export default function Home() {
     };
   }, []);
 
-  // اسکرول خودکار به آخرین پیام در زمان چت
+  // اسکرول هوشمند فقط داخل کادر چت و فقط زمانی که ارتفاع پیام‌ها از کادر بیشتر شود
   useEffect(() => {
-    if (messages.length > 0) {
-      chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    if (messages.length > 0 && chatContainerRef.current) {
+      const container = chatContainerRef.current;
+      if (container.scrollHeight > container.clientHeight) {
+        container.scrollTo({
+          top: container.scrollHeight,
+          behavior: "smooth",
+        });
+      }
     }
   }, [messages, loading]);
 
@@ -277,8 +282,8 @@ export default function Home() {
     }
   };
 
-  // رندر لوگوی دانشگاه رازی (مسیر: public/razi-logo.png)
-const renderRaziLogo = (size: "large" | "small") => {
+  // آیکون ربات دستیار
+  const renderBotIcon = (size: "large" | "small") => {
     const iconSize = size === "large" ? 36 : 20;
     return (
       <svg
@@ -302,18 +307,42 @@ const renderRaziLogo = (size: "large" | "small") => {
     );
   };
 
+  // آیکون کاربر (دانشجو)
+  const renderUserIcon = () => (
+    <svg
+      width="19"
+      height="19"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-label="آیکون کاربر"
+    >
+      <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+      <circle cx="12" cy="7" r="4" />
+    </svg>
+  );
+
   return (
-    <div className={styles.container} data-theme={theme} dir="rtl">
+    <div
+      className={`${styles.container} ${
+        messages.length > 0 ? styles.containerChatActive : ""
+      }`}
+      data-theme={theme}
+      dir="rtl"
+    >
       <div
+        ref={chatContainerRef}
         className={`${styles.mainContent} ${
           messages.length > 0 ? styles.mainContentChatActive : ""
         }`}
       >
         {messages.length === 0 ? (
           <div className={styles.welcomeSection}>
-            {/* جایگاه لوگوی دانشگاه رازی */}
-            <div className={styles.botAvatar}>{renderRaziLogo("large")}</div>
-            
+            <div className={styles.botAvatar}>{renderBotIcon("large")}</div>
+
             <h1 className={styles.welcomeTitle}>
               سلام! من دستیار هوشمند دانشگاه شما هستم.
             </h1>
@@ -372,11 +401,18 @@ const renderRaziLogo = (size: "large" | "small") => {
                   msg.sender === "user" ? styles.userRow : styles.botRow
                 }
               >
-                {msg.sender === "bot" && (
-                  <div className={styles.feedAvatar}>
-                    {renderRaziLogo("small")}
+                {msg.sender === "user" && (
+                  <div className={`${styles.feedAvatar} ${styles.userAvatar}`}>
+                    {renderUserIcon()}
                   </div>
                 )}
+
+                {msg.sender === "bot" && (
+                  <div className={styles.feedAvatar}>
+                    {renderBotIcon("small")}
+                  </div>
+                )}
+
                 <div
                   className={
                     msg.sender === "user" ? styles.userBubble : styles.botBubble
@@ -402,14 +438,13 @@ const renderRaziLogo = (size: "large" | "small") => {
             {loading && (
               <div className={styles.botRow}>
                 <div className={styles.feedAvatar}>
-                  {renderRaziLogo("small")}
+                  {renderBotIcon("small")}
                 </div>
                 <div className={`${styles.botBubble} ${styles.loadingBubble}`}>
                   در حال بررسی اطلاعات و تنظیم پاسخ بدون تداخل...
                 </div>
               </div>
             )}
-            <div ref={chatEndRef} />
           </div>
         )}
       </div>

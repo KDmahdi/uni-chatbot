@@ -1,6 +1,6 @@
 /* ==========================================================================
    src/app/page.module.css
-   Full-Viewport Fit (Below Header), Mobile-First Responsive, Light & Dark
+   Full-Viewport Fit (Below Header), Internal Chat Scroll, Light & Dark
    ========================================================================== */
 
 .container {
@@ -27,7 +27,6 @@
   --shadow-card-hover: 0 8px 22px rgba(37, 99, 235, 0.1);
   --shadow-input: 0 6px 24px rgba(15, 23, 42, 0.06);
 
-  /* ارتفاع دقیق فضای زیر هدر ۷۴ پیکسلی تا بدون اسکرول کل باکس چت دیده شود */
   min-height: calc(100dvh - 74px);
   width: 100%;
   background-color: var(--bg-page);
@@ -36,6 +35,13 @@
   flex-direction: column;
   justify-content: space-between;
   transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* تثبیت ارتفاع در حالت چت فعال تا صفحه به سمت پایین نپرد */
+.containerChatActive {
+  height: calc(100dvh - 74px);
+  min-height: calc(100dvh - 74px);
+  overflow: hidden;
 }
 
 .container[data-theme="dark"],
@@ -78,10 +84,29 @@
   justify-content: center;
 }
 
+/* اسکرول داخلی کادر گفتگو */
 .mainContentChatActive {
   justify-content: flex-start;
-  padding-top: 1.5rem;
-  padding-bottom: 1.5rem;
+  padding-top: 1.25rem;
+  padding-bottom: 1rem;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.mainContentChatActive::-webkit-scrollbar {
+  width: 6px;
+}
+
+.mainContentChatActive::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.mainContentChatActive::-webkit-scrollbar-thumb {
+  background-color: var(--border-strong);
+  border-radius: 9999px;
 }
 
 .welcomeSection {
@@ -92,7 +117,6 @@
   width: 100%;
 }
 
-/* جایگاه لوگوی دانشگاه رازی */
 .botAvatar {
   width: 72px;
   height: 72px;
@@ -107,18 +131,6 @@
   box-shadow: var(--shadow-card);
   overflow: hidden;
   padding: 8px;
-}
-
-.raziLogoImg {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.raziLogoImgSmall {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
 }
 
 .welcomeTitle {
@@ -285,6 +297,12 @@
   overflow: hidden;
 }
 
+.userAvatar {
+  background-color: var(--bg-subtle);
+  border-color: rgba(37, 99, 235, 0.35);
+  color: var(--accent);
+}
+
 .userBubble,
 .botBubble {
   max-width: 78%;
@@ -339,6 +357,7 @@
   max-width: 880px;
   margin: 0 auto;
   padding: 0.5rem 1.25rem 1.15rem;
+  flex-shrink: 0;
 }
 
 .selectedImagesBar {
@@ -678,6 +697,11 @@
     min-height: calc(100dvh - 68px);
   }
 
+  .containerChatActive {
+    height: calc(100dvh - 68px);
+    min-height: calc(100dvh - 68px);
+  }
+
   .mainContent {
     padding: 1rem 0.9rem 0.5rem;
   }
@@ -738,7 +762,7 @@
 
   .userBubble,
   .botBubble {
-    max-width: 88%;
+    max-width: 85%;
     font-size: 0.86rem;
     padding: 0.75rem 0.9rem;
   }
