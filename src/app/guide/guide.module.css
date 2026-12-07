@@ -823,3 +823,12 @@
     justify-content: center;
   }
 }
+.faqHeading {
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+.faqAnswer[hidden] {
+  display: none;
+}

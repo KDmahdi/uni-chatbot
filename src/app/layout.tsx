@@ -1,34 +1,51 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { Vazirmatn } from "next/font/google";
 import Header from "@/components/Header/Header";
 import Footer from "@/components/Footer/Footer";
 import "./globals.css";
 
-const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL || "https://uni-chatbot-one.vercel.app";
+const vazirmatn = Vazirmatn({
+  subsets: ["arabic", "latin"],
+  display: "swap",
+  variable: "--font-vazirmatn",
+});
+
+export const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ||
+  "https://uni-chatbot-one.vercel.app";
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f8fafc" },
+    { media: "(prefers-color-scheme: dark)", color: "#090d16" },
+  ],
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "دستیار هوشمند دانشگاه رازی | انتخاب واحد، برنامه کلاس‌ها و گلستان",
-    template: "%s | دستیار هوشمند دانشگاه رازی",
+    default:
+      "چت بات دانشگاه رازی | دستیار هوشمند انتخاب واحد، برنامه کلاس‌ها و گلستان",
+    template: "%s | چت بات و دستیار هوشمند دانشگاه رازی",
   },
   description:
-    "سامانه هوش مصنوعی دانشجویان دانشگاه رازی کرمانشاه؛ مشاوره انتخاب واحد بدون تداخل با تحلیل گزارش ۲۷۲ گلستان، استعلام برنامه هفتگی کلاس‌ها و امتحانات، اساتید و کد گزارش‌های گلستان.",
+    "چت بات دانشگاه رازی و دستیار هوشمند دانشجویان دانشگاه رازی کرمانشاه؛ پیش‌انتخاب واحد بدون تداخل با تحلیل گزارش ۲۷۲ گلستان، استعلام برنامه هفتگی کلاس‌ها، تاریخ امتحانات، اساتید و کد گزارش‌های گلستان.",
   keywords: [
-    "دستیار هوشمند دانشگاه رازی",
     "چت بات دانشگاه رازی",
+    "دستیار هوشمند دانشگاه رازی",
+    "دانشگاه رازی کرمانشاه",
     "انتخاب واحد دانشگاه رازی",
     "گزارش ۲۷۲ گلستان",
     "برنامه هفتگی کلاس های دانشگاه رازی",
-    "دانشگاه رازی کرمانشاه",
-    "دانشکده علوم دانشگاه رازی",
     "کد گزارش های گلستان",
+    "دانشکده علوم دانشگاه رازی",
   ],
   authors: [{ name: "مهدی هاشمی" }],
   creator: "مهدی هاشمی",
-  publisher: "دانشگاه رازی کرمانشاه",
-  alternates: {
-    canonical: "/",
-  },
+  applicationName: "چت بات و دستیار هوشمند دانشگاه رازی",
+  category: "education",
   robots: {
     index: true,
     follow: true,
@@ -44,16 +61,29 @@ export const metadata: Metadata = {
     type: "website",
     locale: "fa_IR",
     url: SITE_URL,
-    siteName: "دستیار هوشمند دانشگاه رازی",
-    title: "دستیار هوشمند دانشگاه رازی | مشاوره انتخاب واحد و برنامه کلاسی",
+    siteName: "چت بات و دستیار هوشمند دانشگاه رازی",
+    title:
+      "چت بات دانشگاه رازی | دستیار هوشمند انتخاب واحد و برنامه کلاسی",
     description:
-      "چیدمان هوشمند واحدهای درسی بدون تداخل از روی گزارش ۲۷۲، مشاهده برنامه کلاس‌ها، اساتید و راهنمای کامل سیستم گلستان دانشگاه رازی.",
+      "چیدمان هوشمند واحدهای درسی بدون تداخل از روی گزارش ۲۷۲، مشاهده برنامه هفتگی کلاس‌ها، اساتید و راهنمای کامل سیستم گلستان دانشگاه رازی.",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "چت بات و دستیار هوشمند دانشجویان دانشگاه رازی کرمانشاه",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "دستیار هوشمند دانشگاه رازی",
+    title: "چت بات و دستیار هوشمند دانشگاه رازی",
     description:
-      "دستیار هوش مصنوعی دانشجویان دانشگاه رازی کرمانشاه برای انتخاب واحد، برنامه کلاسی و گزارش‌های گلستان.",
+      "چت بات هوش مصنوعی دانشجویان دانشگاه رازی کرمانشاه برای پیش‌انتخاب واحد، برنامه کلاسی و گزارش‌های گلستان.",
+    images: ["/og-image.png"],
+  },
+  verification: {
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
   },
 };
 
@@ -64,31 +94,60 @@ const websiteJsonLd = {
       "@type": "WebSite",
       "@id": `${SITE_URL}/#website`,
       url: SITE_URL,
-      name: "دستیار هوشمند دانشگاه رازی",
+      name: "چت بات و دستیار هوشمند دانشگاه رازی",
+      alternateName: [
+        "چت بات دانشگاه رازی",
+        "دستیار هوشمند دانشگاه رازی",
+        "دستیار هوشمند دانشجویان دانشگاه رازی کرمانشاه",
+      ],
       inLanguage: "fa-IR",
       description:
-        "دستیار هوشمند دانشجویان دانشگاه رازی کرمانشاه برای پیش‌انتخاب واحد، برنامه کلاس‌ها و راهنمای گلستان",
+        "چت بات و دستیار هوشمند دانشجویان دانشگاه رازی کرمانشاه برای پیش‌انتخاب واحد، برنامه کلاس‌ها و راهنمای گلستان",
     },
     {
       "@type": "WebApplication",
-      name: "دستیار هوشمند دانشگاه رازی",
+      "@id": `${SITE_URL}/#app`,
+      name: "چت بات و دستیار هوشمند دانشگاه رازی",
+      alternateName: "چت بات دانشگاه رازی",
       url: SITE_URL,
+      isPartOf: { "@id": `${SITE_URL}/#website` },
       applicationCategory: "EducationalApplication",
-      operatingSystem: "All",
+      operatingSystem: "Web",
+      browserRequirements: "Requires JavaScript",
       inLanguage: "fa-IR",
       offers: {
         "@type": "Offer",
         price: "0",
         priceCurrency: "IRR",
       },
-      provider: {
+      creator: {
+        "@type": "Person",
+        name: "مهدی هاشمی",
+      },
+      about: {
         "@type": "CollegeOrUniversity",
         name: "دانشگاه رازی کرمانشاه",
-        url: "https://razi.ac.ir",
+        sameAs: "https://razi.ac.ir",
       },
     },
   ],
 };
+
+// اسکریپت سبک برای جلوگیری از پرش تم هنگام بارگذاری اولیه صفحه
+const themeInitScript = `
+(function() {
+  try {
+    var saved = localStorage.getItem('theme');
+    var theme = saved === 'dark' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', theme);
+    if (theme === 'dark') {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  } catch (e) {}
+})();
+`;
 
 export default function RootLayout({
   children,
@@ -96,20 +155,24 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="fa" dir="rtl" suppressHydrationWarning>
-      <body
-        style={{
-          minHeight: "100vh",
-          display: "flex",
-          flexDirection: "column",
-        }}
-      >
+    <html
+      lang="fa"
+      dir="rtl"
+      className={vazirmatn.variable}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
+      <body className="appBody">
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(websiteJsonLd).replace(/</g, "\\u003c"),
+          }}
         />
         <Header />
-        <main style={{ flex: 1 }}>{children}</main>
+        <main className="appMain">{children}</main>
         <Footer />
       </body>
     </html>

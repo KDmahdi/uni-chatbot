@@ -1,0 +1,239 @@
+.wrapper {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --subtle: #f1f5f9;
+  --border: #e2e8f0;
+  --title: #0f172a;
+  --text: #475569;
+  --muted: #64748b;
+  --accent: #2563eb;
+
+  width: 100%;
+  background-color: var(--bg);
+  color: var(--title);
+}
+
+:global([data-theme="dark"]) .wrapper,
+:global(.dark) .wrapper {
+  --bg: #090d16;
+  --surface: #111827;
+  --subtle: #1e293b;
+  --border: #1e293b;
+  --title: #f8fafc;
+  --text: #cbd5e1;
+  --muted: #94a3b8;
+  --accent: #3b82f6;
+}
+
+.hero {
+  background-color: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 2.25rem 1.25rem 2.5rem;
+}
+
+.heroInner {
+  max-width: 1040px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.breadcrumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-bottom: 1rem;
+}
+
+.breadcrumb a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.title {
+  margin: 0 0 0.75rem;
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.45;
+}
+
+.subtitle {
+  margin: 0 auto 1.35rem;
+  max-width: 720px;
+  font-size: 0.9rem;
+  line-height: 1.8;
+  color: var(--text);
+}
+
+.deptLinksRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.deptChip {
+  padding: 0.45rem 0.95rem;
+  border-radius: 9999px;
+  background-color: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.deptChipActive {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.searchRow {
+  max-width: 580px;
+  margin: 0 auto 1rem;
+}
+
+.searchInput {
+  width: 100%;
+  padding: 0.85rem 1.1rem;
+  border-radius: 14px;
+  background-color: var(--bg);
+  border: 1.5px solid var(--border);
+  color: var(--title);
+  font-family: inherit;
+  font-size: 0.88rem;
+}
+
+.daysRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.45rem;
+}
+
+.dayPill {
+  padding: 0.38rem 0.85rem;
+  border-radius: 9999px;
+  background-color: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dayPillActive {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 3.5rem;
+}
+
+.topInfo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.crossLink {
+  color: var(--accent);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.tableContainer {
+  width: 100%;
+  overflow-x: auto;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: right;
+  font-size: 0.82rem;
+}
+
+.table th,
+.table td {
+  padding: 0.85rem 0.9rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.table th {
+  background-color: var(--subtle);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.codeTag {
+  display: inline-block;
+  padding: 0.22rem 0.55rem;
+  border-radius: 7px;
+  background-color: rgba(37, 99, 235, 0.12);
+  color: var(--accent);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.courseNameCell {
+  font-weight: 700;
+}
+
+.sessionsList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.sessionLine {
+  font-size: 0.79rem;
+  line-height: 1.5;
+}
+
+.examCell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  white-space: nowrap;
+}
+
+.examCell small {
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+
+.botBtn {
+  display: inline-block;
+  padding: 0.38rem 0.75rem;
+  border-radius: 9px;
+  background-color: var(--accent);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .title {
+    font-size: 1.35rem;
+  }
+}

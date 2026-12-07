@@ -3,207 +3,14 @@
 import React, { useState, useMemo } from "react";
 import Link from "next/link";
 import styles from "./guide.module.css";
-
-type CategoryId = "all" | "registration" | "schedule" | "golestan" | "privacy";
-
-interface FeatureCardItem {
-  id: string;
-  category: Exclude<CategoryId, "all">;
-  badge: string;
-  title: string;
-  subtitle: string;
-  description: string;
-  bullets: string[];
-  samplePrompt: string;
-}
-
-interface GolestanQuickCode {
-  code: string;
-  kind: "گزارش" | "پردازش";
-  title: string;
-  usage: string;
-}
-
-interface FaqItem {
-  id: string;
-  category: CategoryId;
-  question: string;
-  answer: string;
-}
-
-const CATEGORIES: { id: CategoryId; label: string }[] = [
-  { id: "all", label: "همه موارد" },
-  { id: "registration", label: "پیش‌انتخاب واحد و گزارش ۲۷۲" },
-  { id: "schedule", label: "برنامه کلاس‌ها، اساتید و مکان" },
-  { id: "golestan", label: "کد گزارش‌ها و پردازش‌های گلستان" },
-  { id: "privacy", label: "قوانین و حریم خصوصی" },
-];
-
-const FEATURE_CARDS: FeatureCardItem[] = [
-  {
-    id: "pre-registration",
-    category: "registration",
-    badge: "هوش مصنوعی چندوجهی",
-    title: "پیش‌انتخاب واحد هوشمند (بدون تداخل)",
-    subtitle: "تحلیل وضعیت تحصیلی و چیدمان بهینه واحدهای ترم",
-    description:
-      "با ارسال تصویر گزارش ۲۷۲ گلستان (تطبیق دروس برای فارغ‌التحصیلی) و اعلام رشته تحصیلی، دستیار دروس پاس‌شده را شناسایی کرده و از میان دروس ارائه‌شده ترم، ترکیبی بدون تداخل کلاسی و امتحانی پیشنهاد می‌دهد.",
-    bullets: [
-      "حذف خودکار دروسی که قبلاً با نمره قبولی گذرانده‌اید",
-      "بررسی دقیق تداخل ساعت کلاس‌ها و تاریخ امتحانات پایان‌ترم",
-    ],
-    samplePrompt:
-      "سلام، دانشجوی رشته علوم کامپیوتر هستم؛ عکس گزارش ۲۷۲ رو پیوست کردم، لطفاً بین ۱۶ تا ۲۰ واحد بدون تداخل برام پیش‌انتخاب واحد بچین.",
-  },
-  {
-    id: "weekly-schedule",
-    category: "schedule",
-    badge: "استعلام سریع",
-    title: "برنامه هفتگی کلاس‌ها و امتحانات",
-    subtitle: "مشاهده روز، ساعت، هفته زوج/فرد و تاریخ امتحان",
-    description:
-      "بدون جستجو در فایل‌های PDF طولانی، برنامه برگزاری کلاس‌های هر روز هفته یا زمان دقیق برگزاری کلاس و تاریخ امتحان پایان‌ترم یک درس خاص را بپرسید.",
-    bullets: [
-      "نمایش تفکیک‌شده روز، ساعت شروع و پایان و زوج یا فرد بودن جلسات",
-      "اعلام تاریخ و ساعت دقیق امتحان پایان‌ترم هر گروه درسی",
-    ],
-    samplePrompt:
-      "برنامه کلاس‌های روز دوشنبه گروه ریاضی را به همراه نام استاد و تاریخ امتحان بنویس.",
-  },
-  {
-    id: "faculty-rooms",
-    category: "schedule",
-    badge: "جستجوی هوشمند",
-    title: "اساتید دانشکده و مکان کلاس‌ها",
-    subtitle: "اطلاع از دروس ارائه‌شده اساتید و شماره اتاق‌ها",
-    description:
-      "فهرست دروس ارائه‌شده توسط هر استاد در نیم‌سال جاری را بررسی کنید و شماره دقیق کلاس، سایت کامپیوتر یا آزمایشگاه هر درس را در دانشکده پیدا کنید.",
-    bullets: [
-      "جستجوی سریع با نام یا نام خانوادگی استاد",
-      "مشخص کردن شماره اتاق، آزمایشگاه و جلسات حل تمرین",
-    ],
-    samplePrompt:
-      "استاد پارسایی این ترم چه درس‌هایی ارائه داده و کلاس‌هایشان در چه ساعت و اتاقی برگزار می‌شود؟",
-  },
-  {
-    id: "golestan-codes",
-    category: "golestan",
-    badge: "مرجع گلستان",
-    title: "راهنمای کد گزارش‌ها و پردازش‌های گلستان",
-    subtitle: "یافتن سریع شماره گزارش یا پردازش برای هر کار اداری",
-    description:
-      "اگر نمی‌دانید برای گرفتن کارت امتحان، اعتراض به نمره، گواهی اشتغال به تحصیل، پرداخت شهریه یا خوابگاه باید چه کدی در گلستان وارد کنید، کافی است موضوع را به زبان ساده بپرسید.",
-    bullets: [
-      "تفکیک دقیق بین «گزارش» (مشاهده و چاپ) و «پردازش» (فرم تعاملی)",
-      "معرفی کدهای مرتبط برای تکمیل فرآیند در سیستم گلستان",
-    ],
-    samplePrompt:
-      "برای گرفتن کارت ورود به جلسه امتحان پایان‌ترم و اعتراض به نمره در گلستان چه کدهایی باید بزنم؟",
-  },
-];
-
-const GOLESTAN_CODES: GolestanQuickCode[] = [
-  {
-    code: "272",
-    kind: "گزارش",
-    title: "تطبیق دروس دانشجو برای فارغ‌التحصیلی",
-    usage: "مشاهده دروس پاس‌شده و باقی‌مانده (مناسب برای پیش‌انتخاب واحد)",
-  },
-  {
-    code: "78",
-    kind: "گزارش",
-    title: "برنامه هفتگی دانشجو",
-    usage: "مشاهده و چاپ جدول هفتگی کلاس‌های اخذشده در ترم جاری",
-  },
-  {
-    code: "428",
-    kind: "گزارش",
-    title: "برنامه امتحان پایان‌ترم دانشجو",
-    usage: "دریافت کارت ورود به جلسه و تاریخ امتحانات پایان‌ترم",
-  },
-  {
-    code: "2099",
-    kind: "گزارش",
-    title: "کارنامه کلی دانشجو",
-    usage: "مشاهده ریزنمرات تمام ترم‌ها و معدل کل",
-  },
-  {
-    code: "12310",
-    kind: "پردازش",
-    title: "اطلاعات جامع دانشجو",
-    usage: "بررسی دروس، نمرات هر ترم، معدل و وضعیت مالی/شهریه",
-  },
-  {
-    code: "15390",
-    kind: "پردازش",
-    title: "درخواست تجدید نظر نمره",
-    usage: "ثبت اعتراض به نمره اعلام‌شده دروس در بازه مجاز",
-  },
-  {
-    code: "12460",
-    kind: "پردازش",
-    title: "درخواست گواهی اشتغال به تحصیل",
-    usage: "ثبت درخواست صدور گواهی اشتغال به تحصیل و گواهی شهریه",
-  },
-  {
-    code: "21120",
-    kind: "پردازش",
-    title: "پیشخوان خدمت",
-    usage: "کارتابل مرکزی درخواست دفاع، مشکلات آموزشی، فارغ‌التحصیلی و انصراف",
-  },
-];
-
-const FAQ_ITEMS: FaqItem[] = [
-  {
-    id: "faq-1",
-    category: "all",
-    question: "۱. دستیار هوشمند دانشگاه رازی چیست و چه خدماتی به دانشجویان ارائه می‌دهد؟",
-    answer:
-      "دستیار هوشمند دانشگاه رازی یک سامانه گفتگومحور مبتنی بر هوش مصنوعی است که به دانشجویان در زمینه پیش‌انتخاب واحد بدون تداخل، استعلام برنامه هفتگی کلاس‌ها و تاریخ امتحانات، جستجوی دروس اساتید، مکان‌یابی کلاس‌ها و یافتن کد گزارش‌ها و پردازش‌های سیستم گلستان کمک می‌کند.",
-  },
-  {
-    id: "faq-2",
-    category: "registration",
-    question: "۲. گزارش ۲۷۲ گلستان چیست و چگونه برای پیش‌انتخاب واحد از آن استفاده کنم؟",
-    answer:
-      "گزارش ۲۷۲ در سیستم گلستان مربوط به «تطبیق دروس دانشجو برای فارغ‌التحصیلی» است و نشان می‌دهد کدام دروس را گذرانده‌اید و کدام دروس باقی مانده‌اند. برای پیش‌انتخاب واحد، از صفحات این گزارش اسکرین‌شات بگیرید، با دکمه سنجاق (📎) در صفحه اصلی آپلود کنید و رشته تحصیلی خود را بنویسید تا سیستم بر اساس دروس ارائه‌شده این ترم، بهترین انتخاب واحد بدون تداخل را پیشنهاد دهد.",
-  },
-  {
-    id: "faq-3",
-    category: "golestan",
-    question: "۳. تفاوت بین «گزارش» و «پردازش» در سیستم گلستان چیست؟",
-    answer:
-      "«گزارش» معمولاً دارای کد ۲ تا ۴ رقمی است (مثل گزارش ۷۸، ۲۷۲ یا ۴۲۸) و فقط برای مشاهده و چاپ اطلاعات استفاده می‌شود. در مقابل، «پردازش» کد ۵ رقمی دارد (مثل پردازش ۱۲۳۱۰، ۱۵۳۹۰ یا ۲۱۱২০) و یک فرم تعاملی برای ثبت درخواست یا انجام عملیات در سامانه گلستان است.",
-  },
-  {
-    id: "faq-4",
-    category: "schedule",
-    question: "۴. آیا اطلاعات برنامه کلاس‌ها، اساتید و تاریخ امتحانات به‌روز است؟",
-    answer:
-      "بله، پایگاه داده دروس بر اساس آخرین لیست ارائه‌شده در نیم‌سال تحصیلی دانشگاه رازی بارگذاری می‌شود. با این حال، از آنجا که در بازه حذف و اضافه ممکن است تغییرات لحظه‌ای در ظرفیت یا زمان برخی گروه‌ها اعمال شود، ملاک نهایی ثبت دروس همیشه سامانه جامع گلستان است.",
-  },
-  {
-    id: "faq-5",
-    category: "registration",
-    question: "۵. آیا دستیار هوشمند تداخل ساعت کلاس‌ها و امتحانات پایان‌ترم را تشخیص می‌دهد؟",
-    answer:
-      "بله؛ در فرآیند پیش‌انتخاب واحد دو شرط اصلی بررسی می‌شود: نخست عدم هم‌پوشانی روز و ساعت کلاس‌های هفتگی (با در نظر گرفتن هفته‌های زوج و فرد) و دوم عدم هم‌زمانی تاریخ و ساعت امتحانات پایان‌ترم.",
-  },
-  {
-    id: "faq-6",
-    category: "privacy",
-    question: "۶. وضعیت امنیت و حریم خصوصی تصاویر گزارش ۲۷۲ آپلودشده چگونه است؟",
-    answer:
-      "تصاویر کارنامه و گزارش ۲۷۲ صرفاً در همان لحظه برای استخراج دروس گذرانده‌شده و تحلیل انتخاب واحد پردازش می‌شوند و در پایگاه داده ذخیره نمی‌گردند. همچنین نیازی به وارد کردن نام کاربری یا رمز عبور گلستان نیست.",
-  },
-  {
-    id: "faq-7",
-    category: "privacy",
-    question: "۷. در صورت مشاهده مغایرت در پاسخ‌ها چگونه آن را گزارش دهم؟",
-    answer:
-      "در پایین صفحه (بخش فوتر)، گزینه «گزارش خطا در پاسخ» قرار دارد که می‌توانید از طریق آن مورد مشاهده‌شده را ارسال کنید تا در کوتاه‌ترین زمان بررسی و اصلاح شود.",
-  },
-];
+import {
+  CATEGORIES,
+  FEATURE_CARDS,
+  GOLESTAN_CODES,
+  FAQ_ITEMS,
+  CategoryId,
+  toPersianDigits,
+} from "@/data/guideData";
 
 export default function GuideClient() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -277,19 +84,20 @@ export default function GuideClient() {
       GOLESTAN_CODES.some(
         (item) =>
           item.code.includes(normalizedQuery) ||
+          toPersianDigits(item.code).includes(normalizedQuery) ||
           item.title.toLowerCase().includes(normalizedQuery) ||
           item.usage.toLowerCase().includes(normalizedQuery)
       ));
 
   return (
-    <main className={styles.pageWrapper} dir="rtl">
+    <div className={styles.pageWrapper}>
       {/* ================= ۱. بخش Hero و جستجوی زنده ================= */}
       <section className={styles.heroSection}>
         <div className={styles.heroGlow} aria-hidden="true" />
         <div className={styles.heroContainer}>
           <nav aria-label="مسیر صفحه" className={styles.breadcrumb}>
             <Link href="/">صفحه اصلی (گفتگو)</Link>
-            <span>/</span>
+            <span aria-hidden="true">/</span>
             <span className={styles.breadcrumbCurrent}>
               راهنما و سوالات متداول
             </span>
@@ -302,14 +110,15 @@ export default function GuideClient() {
           <h1 className={styles.heroTitle}>
             راهنمای استفاده از{" "}
             <span className={styles.heroHighlight}>
-              دستیار هوشمند دانشگاه رازی
+              چت بات و دستیار هوشمند دانشگاه رازی
             </span>
           </h1>
 
           <p className={styles.heroSubtitle}>
             آموزش گام‌به‌گام <strong>پیش‌انتخاب واحد بدون تداخل</strong> با
-            تحلیل گزارش ۲۷۲، استعلام <strong>برنامه هفتگی کلاس‌ها و امتحانات</strong>،
-            جستجوی اساتید و مرجع سریع <strong>کد گزارش‌ها و پردازش‌های گلستان</strong>.
+            تحلیل گزارش ۲۷۲، استعلام{" "}
+            <strong>برنامه هفتگی کلاس‌ها و امتحانات</strong>، جستجوی اساتید و
+            مرجع سریع <strong>کد گزارش‌ها و پردازش‌های گلستان</strong>.
           </p>
 
           {/* کادر جستجو */}
@@ -372,27 +181,32 @@ export default function GuideClient() {
               شروع کار در ۳ گام ساده
             </h2>
             <p className={styles.sectionDesc}>
-              نحوه تعامل سریع با دستیار هوشمند برای دریافت دقیق‌ترین پاسخ‌های آموزشی
+              نحوه تعامل سریع با دستیار هوشمند برای دریافت دقیق‌ترین پاسخ‌های
+              آموزشی
             </p>
           </div>
 
           <div className={styles.stepsGrid}>
             <article className={styles.stepCard}>
               <div className={styles.stepTop}>
-                <div className={styles.stepIconBox}>💬</div>
+                <div className={styles.stepIconBox} aria-hidden="true">
+                  💬
+                </div>
                 <span className={styles.stepNumber}>۰۱</span>
               </div>
               <h3>پرسش به زبان ساده یا پیوست گزارش</h3>
               <p>
-                سؤال خود را درباره برنامه کلاس‌ها، اساتید یا کدهای گلستان بنویسید؛
-                و برای پیش‌انتخاب واحد، عکس <strong>گزارش ۲۷۲</strong> را با دکمه
-                سنجاق (📎) پیوست کنید.
+                سؤال خود را درباره برنامه کلاس‌ها، اساتید یا کدهای گلستان
+                بنویسید؛ و برای پیش‌انتخاب واحد، عکس <strong>گزارش ۲۷۲</strong>{" "}
+                را با دکمه سنجاق (📎) پیوست کنید.
               </p>
             </article>
 
             <article className={styles.stepCard}>
               <div className={styles.stepTop}>
-                <div className={styles.stepIconBox}>⚙️</div>
+                <div className={styles.stepIconBox} aria-hidden="true">
+                  ⚙️
+                </div>
                 <span className={styles.stepNumber}>۰۲</span>
               </div>
               <h3>تطبیق داده‌ها و بررسی تداخل‌ها</h3>
@@ -405,7 +219,9 @@ export default function GuideClient() {
 
             <article className={styles.stepCard}>
               <div className={styles.stepTop}>
-                <div className={styles.stepIconBox}>✅</div>
+                <div className={styles.stepIconBox} aria-hidden="true">
+                  ✅
+                </div>
                 <span className={styles.stepNumber}>۰۳</span>
               </div>
               <h3>دریافت برنامه پیشنهادی و پاسخ دقیق</h3>
@@ -522,7 +338,7 @@ export default function GuideClient() {
 
               <div className={styles.spotlightPreview}>
                 <div className={styles.previewHeader}>
-                  <span className={styles.previewDot} />
+                  <span className={styles.previewDot} aria-hidden="true" />
                   <span>خروجی نمونه موتور کنترل تداخل</span>
                 </div>
                 <div className={styles.previewRows}>
@@ -580,7 +396,9 @@ export default function GuideClient() {
                   {GOLESTAN_CODES.map((row) => (
                     <tr key={row.code}>
                       <td>
-                        <span className={styles.codeBadge}>{row.code}</span>
+                        <span className={styles.codeBadge}>
+                          {toPersianDigits(row.code)}
+                        </span>
                       </td>
                       <td>
                         <span
@@ -603,7 +421,7 @@ export default function GuideClient() {
           </section>
         )}
 
-        {/* ================= ۶. سوالات متداول (FAQ Accordion) ================= */}
+        {/* ================= ۶. سوالات متداول (FAQ Accordion دسترس‌پذیر برای گوگل) ================= */}
         <section
           aria-labelledby="faq-heading"
           id="faq-section"
@@ -619,7 +437,7 @@ export default function GuideClient() {
               </p>
             </div>
             <span className={styles.faqCount}>
-              نمایش {filteredFaqs.length} پرسش و پاسخ
+              نمایش {toPersianDigits(filteredFaqs.length)} پرسش و پاسخ
             </span>
           </div>
 
@@ -635,6 +453,9 @@ export default function GuideClient() {
             <div className={styles.faqList}>
               {filteredFaqs.map((faq) => {
                 const isOpen = openFaqIds.includes(faq.id);
+                const triggerId = `${faq.id}-trigger`;
+                const panelId = `${faq.id}-panel`;
+
                 return (
                   <div
                     key={faq.id}
@@ -642,18 +463,30 @@ export default function GuideClient() {
                       isOpen ? styles.faqItemOpen : ""
                     }`}
                   >
-                    <button
-                      type="button"
-                      onClick={() => toggleFaq(faq.id)}
-                      aria-expanded={isOpen}
-                      className={styles.faqTrigger}
+                    <h3 className={styles.faqHeading}>
+                      <button
+                        id={triggerId}
+                        type="button"
+                        onClick={() => toggleFaq(faq.id)}
+                        aria-expanded={isOpen}
+                        aria-controls={panelId}
+                        className={styles.faqTrigger}
+                      >
+                        <span>{faq.question}</span>
+                        <span className={styles.faqChevron} aria-hidden="true">
+                          ▼
+                        </span>
+                      </button>
+                    </h3>
+                    <div
+                      id={panelId}
+                      role="region"
+                      aria-labelledby={triggerId}
+                      className={styles.faqAnswer}
+                      hidden={!isOpen}
                     >
-                      <span>{faq.question}</span>
-                      <span className={styles.faqChevron}>▼</span>
-                    </button>
-                    {isOpen && (
-                      <div className={styles.faqAnswer}>{faq.answer}</div>
-                    )}
+                      {faq.answer}
+                    </div>
                   </div>
                 );
               })}
@@ -682,6 +515,6 @@ export default function GuideClient() {
           ✓ {toastMessage}
         </div>
       )}
-    </main>
+    </div>
   );
 }
